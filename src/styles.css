@@ -1,0 +1,291 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1116;
+  --panel: rgba(15, 23, 30, 0.78);
+  --panel-strong: rgba(10, 16, 22, 0.92);
+  --line: rgba(125, 164, 188, 0.18);
+  --text: #edf3f7;
+  --muted: #8ea1ad;
+  --accent: #d9bf7a;
+  --accent-strong: #e2d1a5;
+  --signal: #6fb1b5;
+  --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at top, rgba(53, 86, 105, 0.24), transparent 32%),
+    linear-gradient(180deg, #111a22 0%, #0b1116 48%, #080d11 100%);
+  color: var(--text);
+}
+
+body {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+code {
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.35rem;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: "IBM Plex Mono", "SFMono-Regular", monospace;
+}
+
+.page-shell {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero {
+  position: relative;
+  padding: 2rem clamp(1.25rem, 3vw, 3rem) 3rem;
+}
+
+.hero__noise {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95), transparent);
+  pointer-events: none;
+}
+
+.topbar,
+.hero__content,
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 4rem;
+}
+
+.brand {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.brand__crest {
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border: 1px solid rgba(217, 191, 122, 0.45);
+  border-radius: 0.85rem;
+  background: linear-gradient(180deg, rgba(217, 191, 122, 0.18), rgba(217, 191, 122, 0.04));
+  color: var(--accent-strong);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.eyebrow,
+.kicker,
+.card__eyebrow,
+.intel-panel__label {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.72rem;
+  color: var(--signal);
+}
+
+.brand h1,
+.hero h2,
+.card h3,
+.launch-plan h3 {
+  margin: 0;
+  font-family: "IBM Plex Serif", Georgia, serif;
+  font-weight: 600;
+}
+
+.brand h1 {
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+}
+
+.topbar__status {
+  display: inline-flex;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(8, 13, 17, 0.55);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.status-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: #8ddf96;
+  box-shadow: 0 0 18px rgba(141, 223, 150, 0.75);
+}
+
+.hero__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.8fr);
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.hero__copy,
+.intel-panel,
+.card,
+.launch-plan {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+}
+
+.hero__copy {
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: 1.6rem;
+}
+
+.hero h2 {
+  margin-top: 0.6rem;
+  max-width: 12ch;
+  font-size: clamp(2.6rem, 6vw, 5.1rem);
+  line-height: 0.95;
+}
+
+.lede {
+  max-width: 52rem;
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.75rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9rem;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button--primary {
+  background: linear-gradient(135deg, var(--accent), #c99654);
+  color: #1b1a17;
+}
+
+.button--secondary {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+}
+
+.intel-panel {
+  padding: 1.4rem;
+  border-radius: 1.4rem;
+  background:
+    linear-gradient(180deg, rgba(111, 177, 181, 0.12), rgba(11, 17, 22, 0.88)),
+    var(--panel-strong);
+}
+
+.intel-list {
+  margin: 1rem 0 0;
+  padding-left: 1rem;
+  color: var(--text);
+  line-height: 1.8;
+}
+
+.content {
+  padding: 0 clamp(1.25rem, 3vw, 3rem) 4rem;
+}
+
+.section-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.card,
+.launch-plan {
+  padding: 1.35rem;
+  border-radius: 1.25rem;
+}
+
+.card--wide {
+  grid-column: span 3;
+}
+
+.card p,
+.launch-plan li {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.launch-plan {
+  margin-top: 1rem;
+}
+
+.launch-plan__header {
+  margin-bottom: 1rem;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+
+.steps li + li {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .topbar,
+  .hero__content,
+  .section-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    display: grid;
+  }
+
+  .card--wide {
+    grid-column: auto;
+  }
+
+  .hero h2 {
+    max-width: none;
+  }
+}
