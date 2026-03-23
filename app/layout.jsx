@@ -2,7 +2,7 @@ import "./globals.css";
 
 export const metadata = {
   title: "Luftwaffe Abwehr",
-  description: "Protected LUFT intelligence frontend with Discord-backed verification.",
+  description: "Protected LUFT intelligence frontend with local account authentication.",
 };
 
 export default function RootLayout({ children }) {

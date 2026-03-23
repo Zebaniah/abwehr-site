@@ -38,7 +38,7 @@ export default async function IntelPage() {
             <p className="eyebrow">Session Summary</p>
             <h3>{session.member.profile?.serverName || session.member.profile?.name || "Linked member"}</h3>
             <ul className="meta-list">
-              <li>Discord: {session.discord.username}</li>
+              <li>Account: {session.identity.username}</li>
               <li>Rank: {session.member.profile?.rank || "Unknown"}</li>
               <li>Squadron: {session.member.profile?.squadron || "Unassigned"}</li>
               <li>Clearance: {session.access.level}</li>

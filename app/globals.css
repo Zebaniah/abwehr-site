@@ -260,6 +260,45 @@ code {
   letter-spacing: 0.1em;
 }
 
+.auth-form {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field span {
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.field input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: inherit;
+}
+
+.field input:focus {
+  outline: 2px solid rgba(217, 191, 122, 0.32);
+  outline-offset: 1px;
+}
+
+.form-error {
+  margin: 0;
+  color: #ffd5ce;
+}
+
 .summary-item strong {
   display: block;
   margin-top: 0.35rem;

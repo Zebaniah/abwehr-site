@@ -20,9 +20,9 @@ export default async function UnauthorizedPage() {
         <div className="hero-grid">
           <div className="hero-copy">
             <p className="eyebrow">No Linked Record</p>
-            <h2>Your Discord login did not match an approved LUFT member profile.</h2>
+            <h2>Your local login did not match an approved LUFT member profile.</h2>
             <p className="lede">
-              This site only grants access after Discord authentication is matched to the LUFT personnel data. If this should be allowed, your Discord account needs to be linked in the LUFT records first.
+              This site only grants access after an approved local login is matched to the LUFT personnel data. If this should be allowed, update the account mapping or approve the account manually first.
             </p>
             <div className="hero-actions">
               <Link className="button button-secondary" href="/">
@@ -36,9 +36,9 @@ export default async function UnauthorizedPage() {
 
           <aside className="panel">
             <p className="eyebrow">Current Login</p>
-            <h3>{session?.discord?.username || "Authenticated user"}</h3>
+            <h3>{session?.identity?.username || "Authenticated user"}</h3>
             <p className="muted">
-              Ask High Command to verify that your Discord account is linked to the correct LUFT member record.
+              Update the local account list if this login should map to a different LUFT member record.
             </p>
           </aside>
         </div>

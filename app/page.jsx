@@ -24,16 +24,16 @@ export default async function HomePage() {
           </div>
           <div className="status-pill">
             <span className="status-dot"></span>
-            Discord-backed access control enabled
+            Local account access enabled
           </div>
         </div>
 
         <div className="hero-grid">
           <div className="hero-copy">
             <p className="eyebrow">Protected Frontend</p>
-            <h2>Access is granted by Discord identity and LUFT member linkage.</h2>
+            <h2>Access is granted by approved local accounts and LUFT member linkage.</h2>
             <p className="lede">
-              The site is no longer meant to be publicly readable. Users authenticate through Discord, then the backend matches their Discord identity to LUFT records and decides what they are allowed to see.
+              The site is no longer meant to be publicly readable. Users authenticate with a local username and password, then the backend matches that approved account to LUFT records and decides what they are allowed to see.
             </p>
             <div className="hero-actions">
               {session ? (
@@ -46,8 +46,8 @@ export default async function HomePage() {
                   </Link>
                 </>
               ) : (
-                <Link className="button button-primary" href="/api/auth/login">
-                  Log In With Discord
+                <Link className="button button-primary" href="/login">
+                  Log In
                 </Link>
               )}
             </div>
@@ -55,12 +55,12 @@ export default async function HomePage() {
 
           <aside className="panel">
             <p className="eyebrow">Authorization Model</p>
-            <h3>Discord is authentication. LUFT data is authorization.</h3>
+            <h3>Local auth is authentication. LUFT data is authorization.</h3>
             <ul className="access-list">
-              <li>User signs in with Discord OAuth.</li>
-              <li>Backend reads Discord user ID and username.</li>
-              <li>Site matches that identity against LUFT member data.</li>
+              <li>User signs in with a local username and password.</li>
+              <li>Your approved login is matched to a LUFT member record.</li>
               <li>Permissions are derived from the linked member record.</li>
+              <li>New accounts stay blocked until you approve them manually.</li>
             </ul>
           </aside>
         </div>
@@ -75,7 +75,7 @@ export default async function HomePage() {
         <article className="access-card">
           <p className="eyebrow">Authenticated but unlinked</p>
           <h3>Holding state</h3>
-          <p>Users who log in with Discord but do not match a LUFT record get a denied state instead of access.</p>
+          <p>Users who log in with a local account but do not match a LUFT record get a denied state instead of access.</p>
         </article>
         <article className="access-card">
           <p className="eyebrow">Linked LUFT member</p>
@@ -87,13 +87,13 @@ export default async function HomePage() {
       <section className="section steps-grid">
         <article className="step-card">
           <p className="eyebrow">Step 1</p>
-          <h3>Discord login</h3>
-          <p>The OAuth callback creates a signed session cookie on the server. No auth state is trusted from the browser alone.</p>
+          <h3>Manual login</h3>
+          <p>The login form posts credentials to the server, which verifies the stored password hash and creates the signed session cookie.</p>
         </article>
         <article className="step-card">
           <p className="eyebrow">Step 2</p>
           <h3>LUFT link resolution</h3>
-          <p>The backend resolves the Discord identity against your canonical LUFT member files and computes the clearance tier.</p>
+          <p>The backend resolves the approved account against your canonical LUFT member files and computes the clearance tier.</p>
         </article>
         <article className="step-card">
           <p className="eyebrow">Step 3</p>
@@ -108,8 +108,8 @@ export default async function HomePage() {
           <h3>Authenticated and linked</h3>
           <div className="summary-grid">
             <div className="summary-item">
-              <span>Discord</span>
-              <strong>{session.discord.username}</strong>
+              <span>Account</span>
+              <strong>{session.identity.username}</strong>
             </div>
             <div className="summary-item">
               <span>Access</span>
