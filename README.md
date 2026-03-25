@@ -18,6 +18,33 @@ cp .env.example .env.local
 npm run dev
 ```
 
+From the repo root you can also use:
+
+```bash
+cd /Users/zeb/Downloads/LUFT_BOT
+npm run site:dev
+```
+
+Global launcher after installation:
+
+```bash
+abwehr-site-dev
+```
+
+If `apps/abwehr-site/.env.local` does not exist yet, the launcher will create one automatically with a local-only `SESSION_SECRET`.
+
+Optional production-style launcher:
+
+```bash
+abwehr-site-start
+```
+
+To re-apply the current world-state overrides from the authoritative MapChart baseline plus the explicit LUFT/Norway and NZE/Mozambique overrides:
+
+```bash
+npm run site:world-state
+```
+
 ## Required environment variables
 
 - `SESSION_SECRET`

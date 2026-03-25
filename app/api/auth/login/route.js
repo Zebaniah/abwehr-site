@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { createSessionToken, getCookieOptions } from "../../../../lib/auth";
+import { createSessionToken, getCookieOptions, SESSION_COOKIE_NAME } from "../../../../lib/auth";
 import { findLocalUser, sanitizeLoginUsername, verifyLocalPassword } from "../../../../lib/local-auth";
 import { resolveMemberAccessByUsername } from "../../../../lib/member-access";
+import { resolveSiteRole } from "../../../../lib/permissions";
 
 function redirectWithError(request, code) {
   const url = new URL("/login", request.url);
@@ -28,25 +29,28 @@ export async function POST(request) {
   }
 
   const memberResolution = resolveMemberAccessByUsername(user.memberLookup || user.username);
+  const provisionalAccess = {
+    level: memberResolution.level,
+    linked: memberResolution.linked,
+    approved: Boolean(user.approved),
+    adminOverride: memberResolution.adminOverride,
+    siteRole: user.siteRole || "",
+  };
   const sessionPayload = {
     identity: {
       username: user.username,
       loginType: "local",
     },
-    member: memberResolution.member,
+    memberId: memberResolution.member?.memberId || "",
     access: {
-      level: memberResolution.level,
-      linked: memberResolution.linked,
-      approved: Boolean(user.approved),
-      adminOverride: memberResolution.adminOverride,
+      ...provisionalAccess,
+      role: resolveSiteRole({ access: provisionalAccess }),
     },
   };
 
-  const response = NextResponse.redirect(
-    new URL(memberResolution.linked ? "/intel" : "/unauthorized", request.url),
-    303,
-  );
+  const url = new URL(memberResolution.linked ? "/intel" : "/unauthorized", request.url);
+  const response = NextResponse.redirect(url, 303);
 
-  response.cookies.set("abwehr_session", await createSessionToken(sessionPayload), getCookieOptions());
+  response.cookies.set(SESSION_COOKIE_NAME, await createSessionToken(sessionPayload), getCookieOptions(request.url));
   return response;
 }
