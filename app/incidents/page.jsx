@@ -6,7 +6,7 @@ import IncidentsClient from "./incidents-client";
 
 export default async function IncidentsPage({ searchParams }) {
   const session = await requireCapabilitySession("view_incidents");
-  const snapshot = getDashboardSnapshot();
+  const snapshot = await getDashboardSnapshot();
   const validation = getValidationDashboard(snapshot);
   const params = await searchParams;
   const selectedIncidentId = String(params?.incident || "").trim();
@@ -16,6 +16,7 @@ export default async function IncidentsPage({ searchParams }) {
   return (
     <DashboardShell
       session={session}
+      runtimeStatus={snapshot.runtimeStatus}
       pathname="/incidents"
       title="Incidents"
       subtitle="Auto-detected and manually reviewed action incidents with source chat, rule checks, reviewers, and downstream effects."

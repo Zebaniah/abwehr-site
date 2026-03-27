@@ -286,7 +286,7 @@ export default function PeopleClient({ initialPeople, initialDetail, canEditLink
             {detail.incidents.slice(0, 12).map((incident) => (
               <article key={incident.incidentId} className="object-card">
                 <strong>{incident.type.replaceAll("_", " ")}</strong>
-                <p>{incident.result}</p>
+                <p>{incident.status || incident.result}</p>
                 <p className="muted">{incident.rawMessage || incident.targetBaseLabel || "No source message"}</p>
                 <Link className="button-link" href={`/incidents?incident=${encodeURIComponent(incident.incidentId)}`}>Open incident</Link>
               </article>

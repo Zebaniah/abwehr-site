@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
-import { getSession } from "../../../../lib/auth";
-import { addSiteNote } from "../../../../lib/admin-mutations";
-import { hasCapability } from "../../../../lib/permissions";
+import { NextResponse } from "next/server.js";
+import { getSession } from "../../../../lib/auth.js";
+import { addSiteNote } from "../../../../lib/admin-mutations.js";
+import { hasCapability } from "../../../../lib/permissions.js";
+import { postHostedMutation, shouldUseRemoteMutations } from "../../../../lib/remote-mutations.js";
 
 export async function POST(request) {
   const session = await getSession();
@@ -11,13 +12,17 @@ export async function POST(request) {
 
   try {
     const formData = await request.formData();
-    addSiteNote({
-      session,
+    const payload = {
       targetType: formData.get("targetType"),
       targetId: formData.get("targetId"),
       visibility: formData.get("visibility"),
       note: formData.get("note"),
-    });
+    };
+    if (shouldUseRemoteMutations()) {
+      await postHostedMutation("/api/abwehr/mutations/note", session, payload);
+    } else {
+      addSiteNote({ session, ...payload });
+    }
     return NextResponse.redirect(new URL("/admin?status=Note+recorded", request.url), 303);
   } catch (error) {
     return NextResponse.redirect(new URL(`/admin?status=${encodeURIComponent(error.message || "Note failed")}`, request.url), 303);

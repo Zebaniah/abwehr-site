@@ -1,8 +1,7 @@
-import { NextResponse } from "next/server";
-import { createSessionToken, getCookieOptions, SESSION_COOKIE_NAME } from "../../../../lib/auth";
-import { findLocalUser, sanitizeLoginUsername, verifyLocalPassword } from "../../../../lib/local-auth";
-import { resolveMemberAccessByUsername } from "../../../../lib/member-access";
-import { resolveSiteRole } from "../../../../lib/permissions";
+import { NextResponse } from "next/server.js";
+import { createSessionPayload, createSessionToken, getCookieOptions, SESSION_COOKIE_NAME } from "../../../../lib/auth.js";
+import { findLocalUserAsync, sanitizeLoginUsername, verifyLocalPassword } from "../../../../lib/local-auth.js";
+import { resolveMemberAccessByLookupAsync } from "../../../../lib/member-access.js";
 
 function redirectWithError(request, code) {
   const url = new URL("/login", request.url);
@@ -19,7 +18,7 @@ export async function POST(request) {
   const username = sanitizeLoginUsername(formData.get("username"));
   const password = String(formData.get("password") || "");
 
-  const user = findLocalUser(username);
+  const user = await findLocalUserAsync(username);
   if (!user || !verifyLocalPassword(user, password)) {
     return redirectWithError(request, "invalid");
   }
@@ -28,29 +27,21 @@ export async function POST(request) {
     return redirectWithError(request, "pending");
   }
 
-  const memberResolution = resolveMemberAccessByUsername(user.memberLookup || user.username);
-  const provisionalAccess = {
-    level: memberResolution.level,
-    linked: memberResolution.linked,
-    approved: Boolean(user.approved),
-    adminOverride: memberResolution.adminOverride,
-    siteRole: user.siteRole || "",
-  };
-  const sessionPayload = {
-    identity: {
-      username: user.username,
-      loginType: "local",
+  const memberResolution = await resolveMemberAccessByLookupAsync(user.memberLookup || user.username);
+  const sessionPayload = createSessionPayload({
+    account: {
+      ...user,
+      lastAuthMethod: "local",
+      lastLoginAtUtc: new Date().toISOString(),
+      updatedAtUtc: new Date().toISOString(),
     },
-    memberId: memberResolution.member?.memberId || "",
-    access: {
-      ...provisionalAccess,
-      role: resolveSiteRole({ access: provisionalAccess }),
-    },
-  };
+    authMethod: "local",
+    memberResolution,
+  });
 
   const url = new URL(memberResolution.linked ? "/intel" : "/unauthorized", request.url);
   const response = NextResponse.redirect(url, 303);
 
-  response.cookies.set(SESSION_COOKIE_NAME, await createSessionToken(sessionPayload), getCookieOptions(request.url));
+  response.cookies.set(SESSION_COOKIE_NAME, await createSessionToken(sessionPayload), getCookieOptions(request));
   return response;
 }

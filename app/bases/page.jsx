@@ -6,7 +6,7 @@ import BasesClient from "./bases-client";
 
 export default async function BasesPage({ searchParams }) {
   const session = await requireCapabilitySession("view_bases");
-  const snapshot = getDashboardSnapshot();
+  const snapshot = await getDashboardSnapshot();
   const bases = getBaseDirectory(snapshot);
   const params = await searchParams;
   const selectedBaseId = String(params?.base || "").trim();
@@ -19,12 +19,13 @@ export default async function BasesPage({ searchParams }) {
   });
   const current = filtered.find((base) => base.baseId === selectedBaseId || base.icao === selectedBaseId) || filtered[0] || null;
   const detail = current ? getBaseDetailData(snapshot, current.baseId) : null;
-  const forceOptions = getForceOptions();
+  const forceOptions = getForceOptions(snapshot);
   const canEdit = hasCapability(session, "edit_base_state");
 
   return (
     <DashboardShell
       session={session}
+      runtimeStatus={snapshot.runtimeStatus}
       pathname="/bases"
       title="Bases"
       subtitle="Base-centric operational status with owner, damage, nearest launch, and recent changes."

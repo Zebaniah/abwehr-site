@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
-import { getSession } from "../../../../lib/auth";
-import { mutateBaseState } from "../../../../lib/admin-mutations";
-import { hasCapability } from "../../../../lib/permissions";
+import { NextResponse } from "next/server.js";
+import { getSession } from "../../../../lib/auth.js";
+import { mutateBaseState } from "../../../../lib/admin-mutations.js";
+import { hasCapability } from "../../../../lib/permissions.js";
+import { postHostedMutation, shouldUseRemoteMutations } from "../../../../lib/remote-mutations.js";
 
 export async function POST(request) {
   const session = await getSession();
@@ -11,15 +12,17 @@ export async function POST(request) {
 
   try {
     const formData = await request.formData();
-    mutateBaseState({
-      session,
+    const payload = {
       baseRef: formData.get("baseRef"),
       action: formData.get("action"),
       ownerTag: formData.get("ownerTag"),
       fobExpiryUtc: formData.get("fobExpiryUtc"),
       reason: formData.get("reason"),
-    });
-    return NextResponse.redirect(new URL("/admin?status=Base+change+recorded", request.url), 303);
+    };
+    const result = shouldUseRemoteMutations()
+      ? await postHostedMutation("/api/abwehr/mutations/base-state", session, payload)
+      : mutateBaseState({ session, ...payload });
+    return NextResponse.redirect(new URL(result.noOp ? "/admin?status=No+base+changes+applied" : "/admin?status=Base+change+recorded", request.url), 303);
   } catch (error) {
     return NextResponse.redirect(new URL(`/admin?status=${encodeURIComponent(error.message || "Base mutation failed")}`, request.url), 303);
   }

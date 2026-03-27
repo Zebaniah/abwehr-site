@@ -1,7 +1,9 @@
 import Link from "next/link";
+import LogoutButton from "./logout-button";
 import { getRoleLabel, hasCapability } from "../lib/permissions";
 
 const navItems = [
+  { href: "/map", label: "Map", capability: "view_intel" },
   { href: "/intel", label: "Intel", capability: "view_intel" },
   { href: "/people", label: "People", capability: "view_people" },
   { href: "/validation", label: "Validation", capability: "view_validation" },
@@ -16,7 +18,7 @@ const navItems = [
   { href: "/admin", label: "Admin", capability: "view_admin" },
 ];
 
-export default function DashboardShell({ session, title, subtitle, pathname, children }) {
+export default function DashboardShell({ session, title, subtitle, pathname, children, runtimeStatus = null }) {
   const visibleNav = navItems.filter((item) => hasCapability(session, item.capability));
 
   return (
@@ -27,7 +29,7 @@ export default function DashboardShell({ session, title, subtitle, pathname, chi
             <div className="brand-crest">LA</div>
             <div>
               <p className="eyebrow">Luftwaffe Abwehr</p>
-              <h1>Operations Platform</h1>
+              <h1>Command Surface</h1>
             </div>
           </div>
 
@@ -48,12 +50,11 @@ export default function DashboardShell({ session, title, subtitle, pathname, chi
             <strong>{session.member?.displayName || session.identity.username}</strong>
             <span>{getRoleLabel(session.access.role)} clearance</span>
             <span>{session.member?.profile?.rank || "Unknown rank"}</span>
+            <span>{(session.authMethod || session.identity?.authMethod || "local").toUpperCase()} auth</span>
           </div>
 
           <div className="dashboard-sidebar-actions">
-            <Link className="button button-secondary" href="/api/auth/logout">
-              Log Out
-            </Link>
+            <LogoutButton />
           </div>
         </aside>
 
@@ -67,8 +68,16 @@ export default function DashboardShell({ session, title, subtitle, pathname, chi
             <div className="tag-row">
               <span className="tag">{getRoleLabel(session.access.role)}</span>
               <span className="tag">{session.identity.username}</span>
+              <span className="tag">{(session.authMethod || session.identity?.authMethod || "local").toUpperCase()}</span>
             </div>
           </header>
+          {runtimeStatus?.degraded ? (
+            <section className="panel runtime-status-banner">
+              <p className="eyebrow">Degraded Runtime</p>
+              <strong>{runtimeStatus.mode === "remote" ? "Hosted backend unavailable" : "Runtime degraded"}</strong>
+              <p className="muted">{runtimeStatus.message}</p>
+            </section>
+          ) : null}
           {children}
         </section>
       </div>

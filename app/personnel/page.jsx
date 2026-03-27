@@ -7,7 +7,7 @@ import PersonnelClient from "./personnel-client";
 
 export default async function PersonnelPage({ searchParams }) {
   const session = await requireCapabilitySession("view_personnel");
-  const snapshot = getDashboardSnapshot();
+  const snapshot = await getDashboardSnapshot();
   const personnel = getPersonnelDashboard(snapshot);
   const params = await searchParams;
   const selectedMemberId = String(params?.member || "").trim();
@@ -18,6 +18,7 @@ export default async function PersonnelPage({ searchParams }) {
   return (
     <DashboardShell
       session={session}
+      runtimeStatus={snapshot.runtimeStatus}
       pathname="/personnel"
       title="Personnel"
       subtitle="Internal LUFT roster visibility with incidents, promotions, activity, training, and watch flags."

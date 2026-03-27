@@ -6,7 +6,7 @@ import { getDashboardSnapshot, getHistoryFeed } from "../../lib/dashboard-data";
 
 export default async function HistoryPage({ searchParams }) {
   const session = await requireCapabilitySession("view_history");
-  const snapshot = getDashboardSnapshot();
+  const snapshot = await getDashboardSnapshot();
   const params = await searchParams;
   const items = getHistoryFeed(snapshot).filter((item) => {
     const base = String(params?.base || "").trim().toLowerCase();
@@ -24,6 +24,7 @@ export default async function HistoryPage({ searchParams }) {
   return (
     <DashboardShell
       session={session}
+      runtimeStatus={snapshot.runtimeStatus}
       pathname="/history"
       title="History"
       subtitle="Permanent operational record across authoritative ops events, patrol mutations, and site audit changes."

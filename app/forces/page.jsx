@@ -6,7 +6,7 @@ import ForcesClient from "./forces-client";
 
 export default async function ForcesPage({ searchParams }) {
   const session = await requireCapabilitySession("view_forces");
-  const snapshot = getDashboardSnapshot();
+  const snapshot = await getDashboardSnapshot();
   const forces = getForceProfiles(snapshot);
   const params = await searchParams;
   const selectedTag = String(params?.tag || "").trim().toUpperCase();
@@ -17,6 +17,7 @@ export default async function ForcesPage({ searchParams }) {
   return (
     <DashboardShell
       session={session}
+      runtimeStatus={snapshot.runtimeStatus}
       pathname="/forces"
       title="Forces"
       subtitle="Canonical force profiles with territories, bases, live presence, and recent activity."

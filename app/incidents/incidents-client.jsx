@@ -5,11 +5,19 @@ import { startTransition, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { StatusChip, SummaryGrid } from "../../components/ui";
 
+function toneForStatus(status) {
+  if (status === "chat-pass-state-applied" || status === "manually-validated") return "ok";
+  if (status === "chat-invalid" || status === "manually-invalidated") return "danger";
+  if (status === "ambiguous-target" || status === "dependency-broken") return "warn";
+  return "neutral";
+}
+
 function editStateFromIncident(incident) {
   return {
-    result: incident.result || "",
+    result: incident.reviewerDecision || incident.status || "",
     claimedAction: incident.claimedAction || "",
     targetBaseId: incident.targetBaseId || "",
+    resolvedRunway: incident.resolvedRunway || "",
     invalidationReason: incident.invalidationReason || "",
     note: "",
     reason: "",
@@ -64,6 +72,7 @@ export default function IncidentsClient({ incidents, initialDetail, canReview })
           result: form.result,
           claimedAction: form.claimedAction,
           targetBaseId: form.targetBaseId,
+          resolvedRunway: form.resolvedRunway,
           invalidationReason: form.invalidationReason,
           note: form.note,
         },
@@ -98,19 +107,21 @@ export default function IncidentsClient({ incidents, initialDetail, canReview })
         </div>
 
         <div className="tag-row">
-          <StatusChip tone={current.result === "auto-validated" ? "ok" : current.result === "invalidated" ? "danger" : current.result === "weak-evidence" ? "warn" : "neutral"}>{current.result}</StatusChip>
+          <StatusChip tone={toneForStatus(current.status)}>{current.status}</StatusChip>
           <StatusChip tone="neutral">{current.sourceType}</StatusChip>
-          <StatusChip tone="neutral">{current.parserConfidence}</StatusChip>
+          <StatusChip tone="neutral">{current.targetResolutionConfidence || current.parserConfidence || "n/a"}</StatusChip>
         </div>
 
         <SummaryGrid
           items={[
             { label: "Claimed action", value: current.claimedAction || "unknown" },
             { label: "Target base", value: current.targetBaseLabel || current.targetBaseId || "unknown" },
+            { label: "Resolved runway", value: current.resolvedRunway || "n/a" },
             { label: "Occurred", value: current.occurredAtUtc || "unknown" },
             { label: "People", value: current.involvedPeople.length },
             { label: "Forces", value: current.involvedForceTags.join(", ") || "unknown" },
-            { label: "Dependencies", value: current.dependencyIds.length },
+            { label: "Dependencies", value: current.parentIncidentIds?.length || 0 },
+            { label: "State applied", value: current.stateApplied ? "yes" : "no" },
           ]}
         />
 
@@ -128,6 +139,10 @@ export default function IncidentsClient({ incidents, initialDetail, canReview })
             <article className="object-card">
               <strong>Downstream effects</strong>
               <p>{(current.downstreamEffects || []).map((effect) => JSON.stringify(effect)).join(" | ") || "None yet"}</p>
+            </article>
+            <article className="object-card">
+              <strong>Validation reasons</strong>
+              <p>{(current.invalidReasons || []).join(" | ") || (current.reviewReasons || []).join(" | ") || current.reviewSummary || "No explicit reasons recorded"}</p>
             </article>
           </div>
           <div className="card-list">
@@ -170,12 +185,58 @@ export default function IncidentsClient({ incidents, initialDetail, canReview })
           </div>
         </div>
 
+        <div className="card-grid two-up">
+          <div className="card-list">
+            <h4>Resolution</h4>
+            <article className="object-card">
+              <strong>Target resolution</strong>
+              <p>{current.targetResolution?.reasoning || "No target resolution narrative."}</p>
+              <p className="muted">{(current.targetResolutionCandidates || []).join(", ") || "No candidate list"}</p>
+            </article>
+            <article className="object-card">
+              <strong>Parent incidents</strong>
+              <p>{(detail.parents || []).length ? "" : "No parent incidents."}</p>
+              {(detail.parents || []).map((incident) => (
+                <Link key={incident.incidentId} className="button-link" href={`/incidents?incident=${encodeURIComponent(incident.incidentId)}`}>{incident.type} · {incident.incidentId}</Link>
+              ))}
+            </article>
+            <article className="object-card">
+              <strong>Dependent incidents</strong>
+              <p>{(detail.downstream || []).length ? "" : "No dependent incidents."}</p>
+              {(detail.downstream || []).map((incident) => (
+                <Link key={incident.incidentId} className="button-link" href={`/incidents?incident=${encodeURIComponent(incident.incidentId)}`}>{incident.type} · {incident.incidentId}</Link>
+              ))}
+            </article>
+          </div>
+          <div className="card-list">
+            <h4>Alerts</h4>
+            {(detail.notifications || []).map((row) => (
+              <article key={row.alertId} className="object-card">
+                <strong>{row.status}</strong>
+                <p>{row.reason}</p>
+                <p className="muted">{row.ts}</p>
+              </article>
+            ))}
+            {!(detail.notifications || []).length ? <p className="muted">No validation alerts recorded yet.</p> : null}
+            <article className="object-card">
+              <strong>Effect history</strong>
+              {(detail.effectHistory || []).map((effect) => (
+                <p key={effect.effectId} className="muted">
+                  {effect.effectType} · {effect.targetRef} · {effect.status}
+                </p>
+              ))}
+              {!(detail.effectHistory || []).length ? <p className="muted">No reversible effects recorded for this incident.</p> : null}
+            </article>
+          </div>
+        </div>
+
         {canReview ? (
           <form className="auth-form" onSubmit={submitEdit}>
             <div className="card-grid two-up">
-              <label className="field"><span>Result</span><select value={form.result} onChange={(event) => setForm((currentForm) => ({ ...currentForm, result: event.target.value }))}><option value="pending">Pending</option><option value="provisionally valid">Provisionally valid</option><option value="auto-validated">Auto-validated</option><option value="validated">Validated</option><option value="invalidated">Invalidated</option><option value="disputed">Disputed</option><option value="superseded">Superseded</option><option value="weak-evidence">Weak evidence</option><option value="dependency-broken">Dependency broken</option></select></label>
+              <label className="field"><span>Review result</span><select value={form.result} onChange={(event) => setForm((currentForm) => ({ ...currentForm, result: event.target.value }))}><option value="">No manual override</option><option value="manually-validated">Manually validated</option><option value="manually-invalidated">Manually invalidated</option><option value="chat-pass-needs-review">Leave as review-needed</option><option value="chat-invalid">Force chat-invalid</option><option value="ambiguous-target">Force ambiguous-target</option></select></label>
               <label className="field"><span>Claimed action</span><input value={form.claimedAction} onChange={(event) => setForm((currentForm) => ({ ...currentForm, claimedAction: event.target.value }))} /></label>
               <label className="field"><span>Target base</span><input value={form.targetBaseId} onChange={(event) => setForm((currentForm) => ({ ...currentForm, targetBaseId: event.target.value }))} /></label>
+              <label className="field"><span>Resolved runway</span><input value={form.resolvedRunway} onChange={(event) => setForm((currentForm) => ({ ...currentForm, resolvedRunway: event.target.value }))} /></label>
               <label className="field"><span>Invalidation reason</span><input value={form.invalidationReason} onChange={(event) => setForm((currentForm) => ({ ...currentForm, invalidationReason: event.target.value }))} /></label>
               <label className="field field-full"><span>Reviewer note</span><input value={form.note} onChange={(event) => setForm((currentForm) => ({ ...currentForm, note: event.target.value }))} /></label>
               <label className="field field-full"><span>Reason</span><input required value={form.reason} onChange={(event) => setForm((currentForm) => ({ ...currentForm, reason: event.target.value }))} /></label>
@@ -197,7 +258,7 @@ export default function IncidentsClient({ incidents, initialDetail, canReview })
               <strong>{incident.type.replaceAll("_", " ")}</strong>
               <p>{incident.targetBaseLabel || incident.involvedPeople[0]?.callsign || "Unknown actor"}</p>
               <div className="tag-row">
-                <StatusChip tone="neutral">{incident.result}</StatusChip>
+                <StatusChip tone={toneForStatus(incident.status)}>{incident.status}</StatusChip>
               </div>
               <div className="card-actions">
                 <button className="button button-secondary" type="button" onClick={() => selectIncident(incident.incidentId)}>Open</button>

@@ -7,7 +7,7 @@ import PatrolsClient from "./patrols-client";
 
 export default async function PatrolsPage({ searchParams }) {
   const session = await requireCapabilitySession("view_patrols");
-  const snapshot = getDashboardSnapshot();
+  const snapshot = await getDashboardSnapshot();
   const patrols = getPatrolDashboard(snapshot);
   const params = await searchParams;
   const selectedPatrolId = String(params?.patrol || "").trim();
@@ -18,6 +18,7 @@ export default async function PatrolsPage({ searchParams }) {
   return (
     <DashboardShell
       session={session}
+      runtimeStatus={snapshot.runtimeStatus}
       pathname="/patrols"
       title="Patrols"
       subtitle="Readable mission view of active patrols, recent patrols, totals, and patrol anomalies."

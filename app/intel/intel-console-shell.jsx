@@ -6,6 +6,6 @@ const IntelConsoleClient = dynamic(() => import("./intel-console-client"), {
   ssr: false,
 });
 
-export default function IntelConsoleShell({ initialSnapshot }) {
-  return <IntelConsoleClient initialSnapshot={initialSnapshot} />;
+export default function IntelConsoleShell({ initialSnapshot, initialOpsEvents = [], editCapabilities = {} }) {
+  return <IntelConsoleClient initialSnapshot={initialSnapshot} initialOpsEvents={initialOpsEvents} editCapabilities={editCapabilities} />;
 }

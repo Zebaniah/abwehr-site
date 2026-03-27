@@ -1,15 +1,15 @@
 import DashboardShell from "../../components/dashboard-shell";
+import Link from "next/link";
 import { SectionCard, SummaryGrid } from "../../components/ui";
 import { requireCapabilitySession } from "../../lib/auth";
 import { getDashboardSnapshot } from "../../lib/dashboard-data";
-import IntelConsoleShell from "./intel-console-shell";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function IntelPage() {
   const session = await requireCapabilitySession("view_intel");
-  const snapshot = getDashboardSnapshot();
+  const snapshot = await getDashboardSnapshot();
   const recentEvents = snapshot.opsEvents.slice(0, 6);
   const watchedCountries = snapshot.intel.territories.rows
     .filter((row) => row.ownerStatus === "hostile" || row.currentOwnerTag === "LUFT")
@@ -18,10 +18,21 @@ export default async function IntelPage() {
   return (
     <DashboardShell
       session={session}
+      runtimeStatus={snapshot.runtimeStatus}
       pathname="/intel"
       title="Intel"
-      subtitle="Real-time world picture with territory control, live sightings, force pressure, and selection-driven detail."
+      subtitle="Command summary for live world state, recent operational change, and direct entry into the map workspace."
     >
+      <SectionCard
+        eyebrow="Primary Surface"
+        title="Map workspace"
+        actions={<Link className="button button-primary" href="/map">Open Map Workspace</Link>}
+      >
+        <p className="muted">
+          The map is now the primary command surface. Use it for base and territory selection, in-map tool panels, live callsign tracking, and direct authorized edits.
+        </p>
+      </SectionCard>
+
       <SectionCard eyebrow="Live Picture" title="Current world summary">
         <SummaryGrid
           items={[
@@ -57,8 +68,6 @@ export default async function IntelPage() {
           </div>
         </SectionCard>
       </div>
-
-      <IntelConsoleShell initialSnapshot={snapshot.intel} />
     </DashboardShell>
   );
 }

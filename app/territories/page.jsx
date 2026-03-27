@@ -6,18 +6,19 @@ import CampaignClient from "../campaign/campaign-client";
 
 export default async function TerritoriesPage({ searchParams }) {
   const session = await requireCapabilitySession("view_campaign");
-  const snapshot = getDashboardSnapshot();
+  const snapshot = await getDashboardSnapshot();
   const campaigns = getCampaignSummaries(snapshot);
   const params = await searchParams;
   const selectedCountry = String(params?.country || "").trim();
   const current = campaigns.find((row) => row.country === selectedCountry) || campaigns[0] || null;
   const detail = current ? getTerritoryDetailData(snapshot, current.country) : null;
   const canEdit = hasCapability(session, "edit_territory_state");
-  const forceOptions = getForceOptions();
+  const forceOptions = getForceOptions(snapshot);
 
   return (
     <DashboardShell
       session={session}
+      runtimeStatus={snapshot.runtimeStatus}
       pathname="/territories"
       title="Territories"
       subtitle="Country ownership, base posture, launch options, and command-side territory corrections."

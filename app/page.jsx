@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LogoutButton from "../components/logout-button";
 import { getSession } from "../lib/auth";
 
 function rankAccessLabel(access) {
@@ -41,9 +42,7 @@ export default async function HomePage() {
                   <Link className="button button-primary" href="/intel">
                     Enter Abwehr
                   </Link>
-                  <Link className="button button-secondary" href="/api/auth/logout">
-                    Log Out
-                  </Link>
+                  <LogoutButton />
                 </>
               ) : (
                 <Link className="button button-primary" href="/login">

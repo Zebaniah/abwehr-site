@@ -4,8 +4,15 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { StatusChip, SummaryGrid } from "../../components/ui";
 
+function toneForStatus(status) {
+  if (status === "chat-pass-state-applied" || status === "manually-validated") return "ok";
+  if (status === "chat-invalid" || status === "manually-invalidated") return "danger";
+  if (status === "ambiguous-target" || status === "dependency-broken") return "warn";
+  return "neutral";
+}
+
 function matchesFilter(incident, search, status) {
-  if (status && incident.result !== status) return false;
+  if (status && incident.status !== status) return false;
   const lookup = search.trim().toLowerCase();
   if (!lookup) return true;
   return JSON.stringify(incident).toLowerCase().includes(lookup);
@@ -29,12 +36,13 @@ export default function ValidationClient({ validation, initialSelectedIncidentId
         </div>
         <SummaryGrid
           items={[
-            { label: "Pending", value: validation.summary.pending },
-            { label: "Auto-validated", value: validation.summary.autoValidated },
-            { label: "Provisionally valid", value: validation.summary.provisionallyValid },
-            { label: "Weak evidence", value: validation.summary.weakEvidence },
-            { label: "Disputed", value: validation.summary.disputed },
-            { label: "Dependency broken", value: validation.summary.dependencyBroken },
+            { label: "Chat invalid", value: validation.summary["chat-invalid"] || 0 },
+            { label: "Review needed", value: validation.summary["chat-pass-needs-review"] || 0 },
+            { label: "State applied", value: validation.summary["chat-pass-state-applied"] || 0 },
+            { label: "Manual invalid", value: validation.summary["manually-invalidated"] || 0 },
+            { label: "Manual valid", value: validation.summary["manually-validated"] || 0 },
+            { label: "Ambiguous", value: validation.summary["ambiguous-target"] || 0 },
+            { label: "Dependency broken", value: validation.summary["dependency-broken"] || 0 },
           ]}
         />
       </section>
@@ -42,7 +50,7 @@ export default function ValidationClient({ validation, initialSelectedIncidentId
       <section className="panel section-card">
         <div className="intel-form-grid">
           <label className="field field-full"><span>Search</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="type, force, pilot, base, source" /></label>
-          <label className="field"><span>Status</span><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="">All</option><option value="pending">Pending</option><option value="auto-validated">Auto-validated</option><option value="provisionally valid">Provisionally valid</option><option value="weak-evidence">Weak evidence</option><option value="invalidated">Invalidated</option><option value="disputed">Disputed</option><option value="dependency-broken">Dependency broken</option></select></label>
+          <label className="field"><span>Status</span><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="">All</option><option value="chat-invalid">Chat invalid</option><option value="chat-pass-needs-review">Review needed</option><option value="chat-pass-state-applied">State applied</option><option value="manually-invalidated">Manual invalid</option><option value="manually-validated">Manual valid</option><option value="ambiguous-target">Ambiguous target</option><option value="dependency-broken">Dependency broken</option></select></label>
         </div>
         <div className="card-grid two-up">
           <div className="card-list">
@@ -51,10 +59,10 @@ export default function ValidationClient({ validation, initialSelectedIncidentId
               <article key={incident.incidentId} className={`object-card${selected?.incidentId === incident.incidentId ? " is-selected-card" : ""}`}>
                 <div className="card-header-row">
                   <strong>{incident.type.replaceAll("_", " ")}</strong>
-                  <StatusChip tone={incident.result === "auto-validated" ? "ok" : incident.result === "weak-evidence" ? "warn" : incident.result === "invalidated" ? "danger" : "neutral"}>{incident.result}</StatusChip>
+                  <StatusChip tone={toneForStatus(incident.status)}>{incident.status}</StatusChip>
                 </div>
                 <p>{incident.targetBaseLabel || incident.involvedPeople[0]?.callsign || "Unknown actor"}</p>
-                <p className="muted">{incident.rawMessage || "No source text"}</p>
+                <p className="muted">{incident.reviewSummary || incident.rawMessage || "No source text"}</p>
                 <div className="card-actions">
                   <Link className="button-link" href={`/incidents?incident=${encodeURIComponent(incident.incidentId)}`}>Review incident</Link>
                 </div>
@@ -71,6 +79,13 @@ export default function ValidationClient({ validation, initialSelectedIncidentId
               </article>
             ))}
             {!validation.expiringTimers.length ? <p className="muted">No active timers are currently tracked.</p> : null}
+            <article className="object-card">
+              <strong>Recent outcomes</strong>
+              {(validation.alerts || []).slice(0, 8).map((alert) => (
+                <p key={alert.alertId} className="muted">{alert.status} · {alert.target}</p>
+              ))}
+              {!(validation.alerts || []).length ? <p className="muted">No recent validation alerts yet.</p> : null}
+            </article>
             <article className="object-card">
               <strong>Review permissions</strong>
               <p>{canReview ? "This account can confirm, dispute, invalidate, and annotate incidents." : "This account is read-only for validation review."}</p>

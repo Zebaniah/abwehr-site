@@ -6,13 +6,14 @@ import ValidationClient from "./validation-client";
 
 export default async function ValidationPage({ searchParams }) {
   const session = await requireCapabilitySession("view_validation");
-  const snapshot = getDashboardSnapshot();
+  const snapshot = await getDashboardSnapshot();
   const validation = getValidationDashboard(snapshot);
   const params = await searchParams;
   const selectedIncidentId = String(params?.incident || "").trim();
   return (
     <DashboardShell
       session={session}
+      runtimeStatus={snapshot.runtimeStatus}
       pathname="/validation"
       title="Validation"
       subtitle="Forward-only auto-detected MRP action review queue with rule checks, evidence gaps, and dependency visibility."

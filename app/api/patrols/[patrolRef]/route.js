@@ -1,17 +1,16 @@
-import { NextResponse } from "next/server";
-import { getSession } from "../../../../lib/auth";
-import { getDashboardSnapshot, getPatrolDetailData } from "../../../../lib/dashboard-data";
-import { updatePatrolRecord } from "../../../../lib/admin-mutations";
-import { hasCapability } from "../../../../lib/permissions";
+import { NextResponse } from "next/server.js";
+import { requireApiSession } from "../../../../lib/auth.js";
+import { getDashboardSnapshot, getPatrolDetailData } from "../../../../lib/dashboard-data.js";
+import { updatePatrolRecord } from "../../../../lib/admin-mutations.js";
+import { hasCapability } from "../../../../lib/permissions.js";
+import { postHostedMutation, shouldUseRemoteMutations } from "../../../../lib/remote-mutations.js";
 
 export async function GET(_request, { params }) {
-  const session = await getSession();
-  if (!session || !hasCapability(session, "view_patrols")) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, response } = await requireApiSession("view_patrols");
+  if (response) return response;
 
   const { patrolRef } = await params;
-  const snapshot = getDashboardSnapshot();
+  const snapshot = await getDashboardSnapshot();
   const detail = getPatrolDetailData(snapshot, patrolRef);
   if (!detail) return NextResponse.json({ error: "Patrol not found" }, { status: 404 });
 
@@ -25,25 +24,30 @@ export async function GET(_request, { params }) {
 }
 
 export async function PATCH(request, { params }) {
-  const session = await getSession();
-  if (!session || !hasCapability(session, "edit_patrols")) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, response } = await requireApiSession("edit_patrols");
+  if (response) return response;
 
   try {
     const { patrolRef } = await params;
     const body = await request.json();
-    updatePatrolRecord({
-      session,
-      patrolId: patrolRef,
-      patch: body.patch || {},
-      reason: body.reason,
-    });
-    const snapshot = getDashboardSnapshot();
+    const result = shouldUseRemoteMutations()
+      ? await postHostedMutation("/api/abwehr/mutations/patrol-record", session, {
+        patrolId: patrolRef,
+        patch: body.patch || {},
+        reason: body.reason,
+      })
+      : updatePatrolRecord({
+        session,
+        patrolId: patrolRef,
+        patch: body.patch || {},
+        reason: body.reason,
+      });
+    const snapshot = await getDashboardSnapshot();
     const detail = getPatrolDetailData(snapshot, patrolRef);
     return NextResponse.json({
       ok: true,
-      message: "Patrol record updated.",
+      noOp: Boolean(result.noOp),
+      message: result.noOp ? "No patrol changes were applied." : "Patrol record updated.",
       ...detail,
     });
   } catch (error) {

@@ -4,6 +4,8 @@ import { getSession } from "../../lib/auth";
 function getErrorMessage(error) {
   if (error === "invalid") return "Invalid username or password.";
   if (error === "pending") return "This account exists but is not approved yet.";
+  if (error === "discord_failed") return "Discord authentication failed. Try again or use local credentials.";
+  if (error === "discord_state") return "Discord sign-in expired or was interrupted. Start the sign-in flow again.";
   return "";
 }
 
@@ -31,17 +33,20 @@ export default async function LoginPage({ searchParams }) {
 
         <div className="hero-grid">
           <div className="hero-copy">
-            <p className="eyebrow">Username And Password</p>
-            <h2>Sign in with a local approved account.</h2>
+            <p className="eyebrow">Dual Authentication</p>
+            <h2>Sign in with local credentials or a linked Discord identity.</h2>
             <p className="lede">
-              Discord OAuth has been removed from this frontend. Access now comes from a local account list that you approve manually.
+              Both methods land in the same approval and member-linking model. Discord authentication does not grant access by itself; approval and linkage still control clearance.
             </p>
             <div className="hero-actions">
               <Link className="button button-secondary" href="/">
                 Return Home
               </Link>
+              <Link className="button button-primary" href="/api/auth/discord">
+                Sign In With Discord
+              </Link>
               {session ? (
-                <Link className="button button-primary" href="/intel">
+                <Link className="button button-secondary" href="/intel">
                   Enter Abwehr
                 </Link>
               ) : null}
@@ -49,7 +54,7 @@ export default async function LoginPage({ searchParams }) {
           </div>
 
           <aside className="panel">
-            <p className="eyebrow">Login Form</p>
+            <p className="eyebrow">Local Login</p>
             <h3>Approved accounts only</h3>
             <form className="auth-form" method="post" action="/api/auth/login">
               <label className="field">
@@ -62,9 +67,11 @@ export default async function LoginPage({ searchParams }) {
               </label>
               {errorMessage ? <p className="form-error">{errorMessage}</p> : null}
               <button className="button button-primary" type="submit">
-                Sign In
+                Sign In With Local Account
               </button>
             </form>
+            <div className="divider-spacer" />
+            <p className="muted">Discord login is supported for linked accounts and pending-access review. Local login remains available even if Discord OAuth is down.</p>
           </aside>
         </div>
       </section>

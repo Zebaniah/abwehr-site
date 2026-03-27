@@ -6,7 +6,7 @@ import PeopleClient from "./people-client";
 
 export default async function PeoplePage({ searchParams }) {
   const session = await requireCapabilitySession("view_people");
-  const snapshot = getDashboardSnapshot();
+  const snapshot = await getDashboardSnapshot();
   const people = getPeopleDashboard(snapshot);
   const params = await searchParams;
   const selectedPersonId = String(params?.person || "").trim();
@@ -16,6 +16,7 @@ export default async function PeoplePage({ searchParams }) {
   return (
     <DashboardShell
       session={session}
+      runtimeStatus={snapshot.runtimeStatus}
       pathname="/people"
       title="People"
       subtitle="Canonical dossiers for LUFT, foreign-force, unaffiliated, and unresolved identities with preserved callsign history."

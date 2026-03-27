@@ -5,7 +5,7 @@ import { getAdminDashboard, getDashboardSnapshot } from "../../lib/dashboard-dat
 
 export default async function AdminPage({ searchParams }) {
   const session = await requireCapabilitySession("view_admin");
-  const snapshot = getDashboardSnapshot();
+  const snapshot = await getDashboardSnapshot();
   const admin = getAdminDashboard(snapshot);
   const params = await searchParams;
   const selectedMessage = String(params?.status || "").trim();
@@ -13,6 +13,7 @@ export default async function AdminPage({ searchParams }) {
   return (
     <DashboardShell
       session={session}
+      runtimeStatus={snapshot.runtimeStatus}
       pathname="/admin"
       title="Admin"
       subtitle="Controlled operational edits, account state, and audit-backed admin workflows."
@@ -147,7 +148,14 @@ export default async function AdminPage({ searchParams }) {
             <article key={user.username} className="object-card">
               <strong>{user.username}</strong>
               <p>{user.memberLookup || "no member link"}</p>
-              <p className="muted">{user.approved ? "approved" : "pending"} · {user.siteRole || "derived"}</p>
+              <p className="muted">
+                {user.approved ? "approved" : "pending"} · {user.siteRole || "derived"} ·
+                {" "}{user.authAvailability?.local ? "local" : "no-local"} /
+                {" "}{user.authAvailability?.discord ? "discord" : "no-discord"}
+              </p>
+              <p className="muted">
+                {user.discordUserId ? `Discord ${user.discordUsername || user.discordGlobalName || user.discordUserId}` : "Discord not linked"}
+              </p>
               <form className="mini-form" action="/api/admin/account-state" method="post">
                 <input type="hidden" name="username" value={user.username} />
                 <label className="field">
@@ -165,6 +173,18 @@ export default async function AdminPage({ searchParams }) {
                   </select>
                 </label>
                 <label className="intel-toggle"><input type="checkbox" name="approved" defaultChecked={Boolean(user.approved)} />Approved</label>
+                <label className="field">
+                  <span>Discord user ID</span>
+                  <input name="discordUserId" defaultValue={user.discordUserId || ""} />
+                </label>
+                <label className="field">
+                  <span>Discord username</span>
+                  <input name="discordUsername" defaultValue={user.discordUsername || ""} />
+                </label>
+                <label className="field">
+                  <span>Discord display</span>
+                  <input name="discordGlobalName" defaultValue={user.discordGlobalName || ""} />
+                </label>
                 <label className="field">
                   <span>Reason</span>
                   <input name="reason" required />
