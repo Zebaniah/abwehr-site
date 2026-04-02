@@ -8,7 +8,7 @@ export const revalidate = 0;
 
 export default async function OpsSummaryPage() {
   const preview = await getSessionPreview();
-  const ops = getPublicOpsSummaryData();
+  const ops = await getPublicOpsSummaryData();
 
   return (
     <DashboardShell

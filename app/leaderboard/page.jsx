@@ -13,7 +13,7 @@ export const revalidate = 0;
 
 export default async function LeaderboardPage() {
   const preview = await getSessionPreview();
-  const rows = getPublicLeaderboardData({ highlightedMemberId: preview?.member?.memberId || "" });
+  const rows = await getPublicLeaderboardData({ highlightedMemberId: preview?.member?.memberId || "" });
 
   return (
     <DashboardShell

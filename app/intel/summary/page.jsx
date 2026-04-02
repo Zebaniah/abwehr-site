@@ -9,7 +9,7 @@ export const revalidate = 0;
 
 export default async function PilotIntelSummaryPage() {
   const session = await requireCapabilitySession("view_pilot_summary");
-  const intel = getPilotIntelSummaryData();
+  const intel = await getPilotIntelSummaryData();
 
   return (
     <DashboardShell
