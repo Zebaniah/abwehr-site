@@ -1,20 +1,21 @@
-import { NextResponse } from "next/server.js";
 import { requireApiSession } from "../../../../lib/auth.js";
-import { getDashboardSnapshot, getPersonDetailData } from "../../../../lib/dashboard-data.js";
+import { jsonNoStore } from "../../../../lib/api-response.js";
+import { getPersonDetailData } from "../../../../lib/dashboard-data.js";
 import { mergePeopleRecords, mutatePersonRecord, splitPersonRecord } from "../../../../lib/people-store.js";
 import { hasCapability } from "../../../../lib/permissions.js";
 import { postHostedMutation, shouldUseRemoteMutations } from "../../../../lib/remote-mutations.js";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(_request, { params }) {
-  const { session, response } = await requireApiSession("view_people");
+  const { session, response } = await requireApiSession("view_people", { forbiddenStatus: 401 });
   if (response) return response;
 
   const { personRef } = await params;
-  const snapshot = await getDashboardSnapshot();
-  const detail = getPersonDetailData(snapshot, personRef);
-  if (!detail) return NextResponse.json({ error: "Person not found" }, { status: 404 });
+  const detail = await getPersonDetailData(personRef);
+  if (!detail) return jsonNoStore({ error: "Person not found" }, { status: 404 });
 
-  return NextResponse.json({
+  return jsonNoStore({
     ...detail,
     capabilities: {
       canEditLinks: hasCapability(session, "edit_people_links"),
@@ -26,7 +27,7 @@ export async function GET(_request, { params }) {
 }
 
 export async function PATCH(request, { params }) {
-  const { session, response } = await requireApiSession("edit_people_links");
+  const { session, response } = await requireApiSession("edit_people_links", { forbiddenStatus: 401 });
   if (response) return response;
 
   try {
@@ -70,15 +71,15 @@ export async function PATCH(request, { params }) {
         reason: body.reason,
       });
     }
-    const snapshot = await getDashboardSnapshot();
-    const detail = getPersonDetailData(snapshot, body.action === "merge" ? body.targetPersonRef : personRef);
-    return NextResponse.json({
+    const targetRef = result?.targetPersonRef || result?.personRef || (body.action === "merge" ? body.targetPersonRef : personRef);
+    const detail = await getPersonDetailData(targetRef);
+    return jsonNoStore({
       ok: true,
       noOp: Boolean(result?.noOp),
       message: result?.noOp ? "No dossier changes were applied." : body.action === "merge" ? "Dossiers merged." : body.action === "split" ? "Split dossier created." : "Dossier updated.",
       ...detail,
     });
   } catch (error) {
-    return NextResponse.json({ error: error.message || "Dossier update failed." }, { status: 400 });
+    return jsonNoStore({ error: error.message || "Dossier update failed." }, { status: 400 });
   }
 }

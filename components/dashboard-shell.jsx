@@ -3,7 +3,11 @@ import LogoutButton from "./logout-button";
 import { getRoleLabel, hasCapability } from "../lib/permissions";
 
 const navItems = [
-  { href: "/map", label: "Map", capability: "view_intel" },
+  { href: "/map", label: "Map", capability: "view_public_map" },
+  { href: "/leaderboard", label: "Leaderboard", capability: "view_public_leaderboard" },
+  { href: "/ops", label: "Ops Summary", capability: "view_public_ops" },
+  { href: "/patrols/me", label: "My Patrols", capability: "view_pilot_patrols" },
+  { href: "/intel/summary", label: "Intel Summary", capability: "view_pilot_summary" },
   { href: "/intel", label: "Intel", capability: "view_intel" },
   { href: "/people", label: "People", capability: "view_people" },
   { href: "/validation", label: "Validation", capability: "view_validation" },
@@ -20,6 +24,10 @@ const navItems = [
 
 export default function DashboardShell({ session, title, subtitle, pathname, children, runtimeStatus = null }) {
   const visibleNav = navItems.filter((item) => hasCapability(session, item.capability));
+  const username = session?.member?.displayName || session?.identity?.displayName || session?.identity?.username || "Guest";
+  const roleLabel = getRoleLabel(session?.access?.role || session?.access?.siteRole || "public");
+  const authMethod = (session?.authMethod || session?.identity?.authMethod || "").toUpperCase();
+  const isAuthenticated = Boolean(session?.identity?.username);
 
   return (
     <main className="page-shell">
@@ -47,28 +55,28 @@ export default function DashboardShell({ session, title, subtitle, pathname, chi
 
           <div className="dashboard-session">
             <p className="eyebrow">Current Access</p>
-            <strong>{session.member?.displayName || session.identity.username}</strong>
-            <span>{getRoleLabel(session.access.role)} clearance</span>
-            <span>{session.member?.profile?.rank || "Unknown rank"}</span>
-            <span>{(session.authMethod || session.identity?.authMethod || "local").toUpperCase()} auth</span>
+            <strong>{username}</strong>
+            <span>{roleLabel} clearance</span>
+            <span>{session?.member?.profile?.rank || (isAuthenticated ? "Linked rank unavailable" : "No authentication")}</span>
+            <span>{authMethod || "PUBLIC"} auth</span>
           </div>
 
           <div className="dashboard-sidebar-actions">
-            <LogoutButton />
+            {isAuthenticated ? <LogoutButton /> : <Link className="button button-secondary" href="/login">Sign In</Link>}
           </div>
         </aside>
 
         <section className="dashboard-main">
           <header className="dashboard-header panel">
             <div>
-              <p className="eyebrow">Internal Dashboard</p>
+              <p className="eyebrow">{isAuthenticated ? "Internal Dashboard" : "Public Dashboard"}</p>
               <h2>{title}</h2>
               <p className="muted">{subtitle}</p>
             </div>
             <div className="tag-row">
-              <span className="tag">{getRoleLabel(session.access.role)}</span>
-              <span className="tag">{session.identity.username}</span>
-              <span className="tag">{(session.authMethod || session.identity?.authMethod || "local").toUpperCase()}</span>
+              <span className="tag">{roleLabel}</span>
+              <span className="tag">{session?.identity?.username || "guest"}</span>
+              <span className="tag">{authMethod || "PUBLIC"}</span>
             </div>
           </header>
           {runtimeStatus?.degraded ? (

@@ -1,20 +1,21 @@
-import { NextResponse } from "next/server.js";
 import { requireApiSession } from "../../../../lib/auth.js";
-import { getDashboardSnapshot, getForceDetailData } from "../../../../lib/dashboard-data.js";
+import { jsonNoStore } from "../../../../lib/api-response.js";
+import { getForceDetailData } from "../../../../lib/dashboard-data.js";
 import { updateForceRecord } from "../../../../lib/admin-mutations.js";
 import { hasCapability } from "../../../../lib/permissions.js";
 import { postHostedMutation, shouldUseRemoteMutations } from "../../../../lib/remote-mutations.js";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(_request, { params }) {
   const { session, response } = await requireApiSession("view_intel");
   if (response) return response;
 
   const { forceRef } = await params;
-  const snapshot = await getDashboardSnapshot();
-  const detail = getForceDetailData(snapshot, forceRef);
-  if (!detail) return NextResponse.json({ error: "Force not found" }, { status: 404 });
+  const detail = await getForceDetailData(forceRef);
+  if (!detail) return jsonNoStore({ error: "Force not found" }, { status: 404 });
 
-  return NextResponse.json({
+  return jsonNoStore({
     ...detail,
     capabilities: {
       canEdit: hasCapability(session, "edit_force_registry"),
@@ -42,15 +43,14 @@ export async function PATCH(request, { params }) {
         patch: body.patch || {},
         reason: body.reason,
       });
-    const snapshot = await getDashboardSnapshot();
-    const detail = getForceDetailData(snapshot, result.next?.tag || forceRef);
-    return NextResponse.json({
+    const detail = await getForceDetailData(result.next?.tag || forceRef);
+    return jsonNoStore({
       ok: true,
       noOp: Boolean(result.noOp),
       message: result.noOp ? "No force changes were applied." : "Force record updated.",
       ...(detail || {}),
     });
   } catch (error) {
-    return NextResponse.json({ error: error.message || "Force update failed." }, { status: 400 });
+    return jsonNoStore({ error: error.message || "Force update failed." }, { status: 400 });
   }
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getSession } from "../../lib/auth";
+import { getPostLoginPath, getSession } from "../../lib/auth";
 
 function getErrorMessage(error) {
   if (error === "invalid") return "Invalid username or password.";
@@ -46,7 +46,7 @@ export default async function LoginPage({ searchParams }) {
                 Sign In With Discord
               </Link>
               {session ? (
-                <Link className="button button-secondary" href="/intel">
+                <Link className="button button-secondary" href={getPostLoginPath(session)}>
                   Enter Abwehr
                 </Link>
               ) : null}

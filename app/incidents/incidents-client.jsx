@@ -8,7 +8,8 @@ import { StatusChip, SummaryGrid } from "../../components/ui";
 function toneForStatus(status) {
   if (status === "chat-pass-state-applied" || status === "manually-validated") return "ok";
   if (status === "chat-invalid" || status === "manually-invalidated") return "danger";
-  if (status === "ambiguous-target" || status === "dependency-broken") return "warn";
+  if (status === "dependency-broken") return "orange";
+  if (status === "ambiguous-target") return "warn";
   return "neutral";
 }
 
@@ -144,6 +145,11 @@ export default function IncidentsClient({ incidents, initialDetail, canReview })
               <strong>Validation reasons</strong>
               <p>{(current.invalidReasons || []).join(" | ") || (current.reviewReasons || []).join(" | ") || current.reviewSummary || "No explicit reasons recorded"}</p>
             </article>
+            <article className="object-card">
+              <strong>Resolution confidence</strong>
+              <p>{current.targetResolutionConfidence || "n/a"}</p>
+              <p className="muted">{current.resolvedTargetRef || current.targetBaseId || "No resolved target"}</p>
+            </article>
           </div>
           <div className="card-list">
             <h4>Rule checks run</h4>
@@ -222,7 +228,7 @@ export default function IncidentsClient({ incidents, initialDetail, canReview })
               <strong>Effect history</strong>
               {(detail.effectHistory || []).map((effect) => (
                 <p key={effect.effectId} className="muted">
-                  {effect.effectType} · {effect.targetRef} · {effect.status}
+                  {effect.effectType} · {effect.targetId || effect.targetRef} · {effect.status} {effect.reversedAtUtc ? `· unwound ${effect.reversedAtUtc}` : ""}
                 </p>
               ))}
               {!(detail.effectHistory || []).length ? <p className="muted">No reversible effects recorded for this incident.</p> : null}

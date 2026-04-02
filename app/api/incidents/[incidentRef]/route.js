@@ -1,20 +1,20 @@
-import { NextResponse } from "next/server.js";
 import { requireApiSession } from "../../../../lib/auth.js";
-import { getDashboardSnapshot, getIncidentDetailData } from "../../../../lib/dashboard-data.js";
-import { mutateIncident } from "../../../../lib/validation-store.js";
+import { jsonNoStore } from "../../../../lib/api-response.js";
+import { getIncidentDetail, mutateIncident } from "../../../../lib/validation-store.js";
 import { hasCapability } from "../../../../lib/permissions.js";
 import { postHostedMutation, shouldUseRemoteMutations } from "../../../../lib/remote-mutations.js";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(_request, { params }) {
-  const { session, response } = await requireApiSession("view_incidents");
+  const { session, response } = await requireApiSession("view_incidents", { forbiddenStatus: 401 });
   if (response) return response;
 
   const { incidentRef } = await params;
-  const snapshot = await getDashboardSnapshot();
-  const detail = getIncidentDetailData(snapshot, incidentRef);
-  if (!detail) return NextResponse.json({ error: "Incident not found" }, { status: 404 });
+  const detail = getIncidentDetail(incidentRef);
+  if (!detail) return jsonNoStore({ error: "Incident not found" }, { status: 404 });
 
-  return NextResponse.json({
+  return jsonNoStore({
     ...detail,
     capabilities: {
       canReview: hasCapability(session, "review_incidents"),
@@ -23,7 +23,7 @@ export async function GET(_request, { params }) {
 }
 
 export async function PATCH(request, { params }) {
-  const { session, response } = await requireApiSession("review_incidents");
+  const { session, response } = await requireApiSession("review_incidents", { forbiddenStatus: 401 });
   if (response) return response;
 
   try {
@@ -41,15 +41,14 @@ export async function PATCH(request, { params }) {
         patch: body.patch || {},
         reason: body.reason,
       });
-    const snapshot = await getDashboardSnapshot();
-    const detail = getIncidentDetailData(snapshot, incidentRef);
-    return NextResponse.json({
+    const detail = getIncidentDetail(result.next?.incidentId || incidentRef);
+    return jsonNoStore({
       ok: true,
       noOp: Boolean(result.noOp),
       message: result.noOp ? "No incident changes were applied." : "Incident updated.",
       ...detail,
     });
   } catch (error) {
-    return NextResponse.json({ error: error.message || "Incident update failed." }, { status: 400 });
+    return jsonNoStore({ error: error.message || "Incident update failed." }, { status: 400 });
   }
 }

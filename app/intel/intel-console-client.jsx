@@ -1421,6 +1421,12 @@ export default function IntelConsoleClient({ initialSnapshot, initialOpsEvents =
       <PanelToggleBar panels={panels} onToggle={handlePanelToggle} />
 
       <section ref={mapShellRef} className={`map-command-surface panel${isFullscreen ? " is-fullscreen" : ""}`}>
+        {snapshot.liveDelayWarning?.message ? (
+          <div className="panel runtime-status-banner">
+            <p className="eyebrow">Live Feed Warning</p>
+            <strong>{snapshot.liveDelayWarning.message}</strong>
+          </div>
+        ) : null}
         <div className="map-surface-meta">
           <span className="tag">zoom {zoom.toFixed(0)}</span>
           <span className="tag">{showPlayers ? filteredPlayers.length : 0} live callsigns</span>

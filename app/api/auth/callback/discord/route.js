@@ -4,6 +4,7 @@ import {
   createSessionToken,
   getCookieOptions,
   clearSessionCookie,
+  getPostLoginPath,
   SESSION_COOKIE_NAME,
 } from "../../../../../lib/auth.js";
 import {
@@ -57,7 +58,7 @@ export async function GET(request) {
       discordUser,
     });
 
-    const nextUrl = new URL(sessionPayload.access.approved && sessionPayload.access.linked ? "/intel" : "/unauthorized", request.url);
+    const nextUrl = new URL(getPostLoginPath(sessionPayload), request.url);
     const response = NextResponse.redirect(nextUrl, 303);
     response.cookies.set(DISCORD_OAUTH_STATE_COOKIE, "", clearSessionCookie(request));
     response.cookies.set(SESSION_COOKIE_NAME, await createSessionToken(sessionPayload), getCookieOptions(request));

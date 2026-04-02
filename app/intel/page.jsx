@@ -2,23 +2,23 @@ import DashboardShell from "../../components/dashboard-shell";
 import Link from "next/link";
 import { SectionCard, SummaryGrid } from "../../components/ui";
 import { requireCapabilitySession } from "../../lib/auth";
-import { getDashboardSnapshot } from "../../lib/dashboard-data";
+import { getIntelPageData } from "../../lib/dashboard-data";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function IntelPage() {
   const session = await requireCapabilitySession("view_intel");
-  const snapshot = await getDashboardSnapshot();
-  const recentEvents = snapshot.opsEvents.slice(0, 6);
-  const watchedCountries = snapshot.intel.territories.rows
+  const intelData = await getIntelPageData();
+  const recentEvents = intelData.opsEvents.slice(0, 6);
+  const watchedCountries = intelData.intel.territories.rows
     .filter((row) => row.ownerStatus === "hostile" || row.currentOwnerTag === "LUFT")
     .slice(0, 6);
 
   return (
     <DashboardShell
       session={session}
-      runtimeStatus={snapshot.runtimeStatus}
+      runtimeStatus={intelData.runtimeStatus}
       pathname="/intel"
       title="Intel"
       subtitle="Command summary for live world state, recent operational change, and direct entry into the map workspace."
@@ -36,12 +36,12 @@ export default async function IntelPage() {
       <SectionCard eyebrow="Live Picture" title="Current world summary">
         <SummaryGrid
           items={[
-            { label: "Live players", value: snapshot.intel.summary.playerCount },
-            { label: "Bases", value: snapshot.intel.summary.baseCount },
-            { label: "Forces", value: snapshot.intel.summary.forceCount },
-            { label: "Chat rows", value: snapshot.intel.summary.chatCount },
-            { label: "Linked live", value: snapshot.intel.summary.liveLinkedMembers },
-            { label: "Feed time", value: snapshot.intel.generatedAtUtc },
+            { label: "Live players", value: intelData.intel.summary.playerCount },
+            { label: "Bases", value: intelData.intel.summary.baseCount },
+            { label: "Forces", value: intelData.intel.summary.forceCount },
+            { label: "Chat rows", value: intelData.intel.summary.chatCount },
+            { label: "Linked live", value: intelData.intel.summary.liveLinkedMembers },
+            { label: "Feed time", value: intelData.intel.generatedAtUtc },
           ]}
         />
       </SectionCard>

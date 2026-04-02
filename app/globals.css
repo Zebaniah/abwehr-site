@@ -399,6 +399,11 @@ code {
   border-color: rgba(217, 191, 122, 0.28);
 }
 
+.status-chip-orange {
+  color: #ffb25c;
+  border-color: rgba(251, 133, 0, 0.28);
+}
+
 .status-chip-danger {
   color: #ffd1ca;
   border-color: rgba(226, 127, 115, 0.28);

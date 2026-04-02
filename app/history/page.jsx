@@ -2,13 +2,13 @@ import DashboardShell from "../../components/dashboard-shell";
 import Link from "next/link";
 import { SectionCard, StatusChip } from "../../components/ui";
 import { requireCapabilitySession } from "../../lib/auth";
-import { getDashboardSnapshot, getHistoryFeed } from "../../lib/dashboard-data";
+import { getHistoryFeed, getLocalRuntimeStatus } from "../../lib/dashboard-data";
 
 export default async function HistoryPage({ searchParams }) {
   const session = await requireCapabilitySession("view_history");
-  const snapshot = await getDashboardSnapshot();
+  const historyFeed = await getHistoryFeed();
   const params = await searchParams;
-  const items = getHistoryFeed(snapshot).filter((item) => {
+  const items = historyFeed.filter((item) => {
     const base = String(params?.base || "").trim().toLowerCase();
     const country = String(params?.country || "").trim().toLowerCase();
     const force = String(params?.force || "").trim().toLowerCase();
@@ -24,7 +24,7 @@ export default async function HistoryPage({ searchParams }) {
   return (
     <DashboardShell
       session={session}
-      runtimeStatus={snapshot.runtimeStatus}
+      runtimeStatus={getLocalRuntimeStatus()}
       pathname="/history"
       title="History"
       subtitle="Permanent operational record across authoritative ops events, patrol mutations, and site audit changes."

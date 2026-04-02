@@ -1,19 +1,18 @@
 import DashboardShell from "../../components/dashboard-shell";
 import { SectionCard } from "../../components/ui";
 import { requireCapabilitySession } from "../../lib/auth";
-import { getAdminDashboard, getDashboardSnapshot } from "../../lib/dashboard-data";
+import { getAdminDashboard, getLocalRuntimeStatus } from "../../lib/dashboard-data";
 
 export default async function AdminPage({ searchParams }) {
   const session = await requireCapabilitySession("view_admin");
-  const snapshot = await getDashboardSnapshot();
-  const admin = getAdminDashboard(snapshot);
+  const admin = await getAdminDashboard();
   const params = await searchParams;
   const selectedMessage = String(params?.status || "").trim();
 
   return (
     <DashboardShell
       session={session}
-      runtimeStatus={snapshot.runtimeStatus}
+      runtimeStatus={getLocalRuntimeStatus()}
       pathname="/admin"
       title="Admin"
       subtitle="Controlled operational edits, account state, and audit-backed admin workflows."
@@ -165,7 +164,7 @@ export default async function AdminPage({ searchParams }) {
                 <label className="field">
                   <span>Role</span>
                   <select name="siteRole" defaultValue={user.siteRole || "intel"}>
-                    <option value="viewer">Viewer</option>
+                    <option value="pilot">Pilot</option>
                     <option value="intel">Intel</option>
                     <option value="ops">Ops</option>
                     <option value="command">Command</option>

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server.js";
-import { createSessionPayload, createSessionToken, getCookieOptions, SESSION_COOKIE_NAME } from "../../../../lib/auth.js";
+import { createSessionPayload, createSessionToken, getCookieOptions, getPostLoginPath, SESSION_COOKIE_NAME } from "../../../../lib/auth.js";
 import { findLocalUserAsync, sanitizeLoginUsername, verifyLocalPassword } from "../../../../lib/local-auth.js";
 import { resolveMemberAccessByLookupAsync } from "../../../../lib/member-access.js";
 
@@ -39,7 +39,7 @@ export async function POST(request) {
     memberResolution,
   });
 
-  const url = new URL(memberResolution.linked ? "/intel" : "/unauthorized", request.url);
+  const url = new URL(getPostLoginPath(sessionPayload), request.url);
   const response = NextResponse.redirect(url, 303);
 
   response.cookies.set(SESSION_COOKIE_NAME, await createSessionToken(sessionPayload), getCookieOptions(request));

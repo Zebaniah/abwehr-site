@@ -1,20 +1,21 @@
-import { NextResponse } from "next/server.js";
 import { requireApiSession } from "../../../../lib/auth.js";
-import { getDashboardSnapshot, getPatrolDetailData } from "../../../../lib/dashboard-data.js";
+import { jsonNoStore } from "../../../../lib/api-response.js";
+import { getPatrolDetailData } from "../../../../lib/dashboard-data.js";
 import { updatePatrolRecord } from "../../../../lib/admin-mutations.js";
 import { hasCapability } from "../../../../lib/permissions.js";
 import { postHostedMutation, shouldUseRemoteMutations } from "../../../../lib/remote-mutations.js";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(_request, { params }) {
   const { session, response } = await requireApiSession("view_patrols");
   if (response) return response;
 
   const { patrolRef } = await params;
-  const snapshot = await getDashboardSnapshot();
-  const detail = getPatrolDetailData(snapshot, patrolRef);
-  if (!detail) return NextResponse.json({ error: "Patrol not found" }, { status: 404 });
+  const detail = await getPatrolDetailData(patrolRef);
+  if (!detail) return jsonNoStore({ error: "Patrol not found" }, { status: 404 });
 
-  return NextResponse.json({
+  return jsonNoStore({
     ...detail,
     capabilities: {
       canEdit: hasCapability(session, "edit_patrols"),
@@ -42,15 +43,14 @@ export async function PATCH(request, { params }) {
         patch: body.patch || {},
         reason: body.reason,
       });
-    const snapshot = await getDashboardSnapshot();
-    const detail = getPatrolDetailData(snapshot, patrolRef);
-    return NextResponse.json({
+    const detail = await getPatrolDetailData(result.next?.patrolId || result.next?.patrolLogId || patrolRef);
+    return jsonNoStore({
       ok: true,
       noOp: Boolean(result.noOp),
       message: result.noOp ? "No patrol changes were applied." : "Patrol record updated.",
       ...detail,
     });
   } catch (error) {
-    return NextResponse.json({ error: error.message || "Patrol update failed." }, { status: 400 });
+    return jsonNoStore({ error: error.message || "Patrol update failed." }, { status: 400 });
   }
 }

@@ -1,24 +1,25 @@
-import { NextResponse } from "next/server.js";
 import { requireApiSession } from "../../../../lib/auth.js";
 import { updateBaseRecord } from "../../../../lib/admin-mutations.js";
-import { getBaseDetailData, getDashboardSnapshot, getForceOptions } from "../../../../lib/dashboard-data.js";
+import { jsonNoStore } from "../../../../lib/api-response.js";
+import { getBaseDetailData, getForceOptions } from "../../../../lib/dashboard-data.js";
 import { hasCapability } from "../../../../lib/permissions.js";
 import { postHostedMutation, shouldUseRemoteMutations } from "../../../../lib/remote-mutations.js";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(_request, { params }) {
   const { session, response } = await requireApiSession("view_bases");
   if (response) return response;
 
   const { baseRef } = await params;
-  const snapshot = await getDashboardSnapshot();
-  const detail = getBaseDetailData(snapshot, baseRef);
+  const detail = await getBaseDetailData(baseRef);
   if (!detail) {
-    return NextResponse.json({ error: "Base not found" }, { status: 404 });
+    return jsonNoStore({ error: "Base not found" }, { status: 404 });
   }
 
-  return NextResponse.json({
+  return jsonNoStore({
     ...detail,
-    forceOptions: getForceOptions(snapshot),
+    forceOptions: getForceOptions(),
     capabilities: {
       canEdit: hasCapability(session, "edit_base_state"),
       canAddNotes: hasCapability(session, "add_notes"),
@@ -45,20 +46,19 @@ export async function PATCH(request, { params }) {
         patch: body.patch || {},
         reason: body.reason,
       });
-    const snapshot = await getDashboardSnapshot();
-    const detail = getBaseDetailData(snapshot, baseRef);
-    return NextResponse.json({
+    const detail = await getBaseDetailData(baseRef);
+    return jsonNoStore({
       ok: true,
       noOp: Boolean(result.noOp),
       message: result.noOp ? "No base changes were applied." : "Base state updated.",
       ...detail,
-      forceOptions: getForceOptions(snapshot),
+      forceOptions: getForceOptions(),
       capabilities: {
         canEdit: hasCapability(session, "edit_base_state"),
         canAddNotes: hasCapability(session, "add_notes"),
       },
     });
   } catch (error) {
-    return NextResponse.json({ error: error.message || "Base update failed." }, { status: 400 });
+    return jsonNoStore({ error: error.message || "Base update failed." }, { status: 400 });
   }
 }

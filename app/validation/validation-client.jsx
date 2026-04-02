@@ -7,7 +7,8 @@ import { StatusChip, SummaryGrid } from "../../components/ui";
 function toneForStatus(status) {
   if (status === "chat-pass-state-applied" || status === "manually-validated") return "ok";
   if (status === "chat-invalid" || status === "manually-invalidated") return "danger";
-  if (status === "ambiguous-target" || status === "dependency-broken") return "warn";
+  if (status === "dependency-broken") return "orange";
+  if (status === "ambiguous-target") return "warn";
   return "neutral";
 }
 
@@ -62,7 +63,8 @@ export default function ValidationClient({ validation, initialSelectedIncidentId
                   <StatusChip tone={toneForStatus(incident.status)}>{incident.status}</StatusChip>
                 </div>
                 <p>{incident.targetBaseLabel || incident.involvedPeople[0]?.callsign || "Unknown actor"}</p>
-                <p className="muted">{incident.reviewSummary || incident.rawMessage || "No source text"}</p>
+                <p className="muted">{incident.invalidReasons?.join(" · ") || incident.reviewReasons?.join(" · ") || incident.reviewSummary || incident.rawMessage || "No source text"}</p>
+                <p className="muted">Target confidence: {incident.targetResolutionConfidence || "n/a"} · effects: {incident.stateEffectIds?.length || 0}</p>
                 <div className="card-actions">
                   <Link className="button-link" href={`/incidents?incident=${encodeURIComponent(incident.incidentId)}`}>Review incident</Link>
                 </div>
